@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#b5652b">
+<title>The 5 Numbers — Muscle-Building Macro Calculator</title>
+<style>
+  :root {
+    --bg: #f5f4f1;
+    --bg-raised: #ffffff;
+    --ink: #1b1b19;
+    --ink-soft: #56534c;
+    --ink-faint: #918d84;
+    --rule: #dbd8d1;
+    --accent: #b5652b;
+    --accent-ink: #ffffff;
+    --cal: #a83a2e;
+    --pro: #a8781f;
+    --fat: #33647f;
+    --carb: #6a4884;
+    --focus: #1b1b19;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a;
+      --bg-raised: #1f2023;
+      --ink: #ece9e3;
+      --ink-soft: #b3afa6;
+      --ink-faint: #726e66;
+      --rule: #333330;
+      --accent: #d98a4f;
+      --accent-ink: #17181a;
+      --cal: #d97364;
+      --pro: #d9a94f;
+      --fat: #6fa5c2;
+      --carb: #a687c4;
+      --focus: #ece9e3;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17181a;
+    --bg-raised: #1f2023;
+    --ink: #ece9e3;
+    --ink-soft: #b3afa6;
+    --ink-faint: #726e66;
+    --rule: #333330;
+    --accent: #d98a4f;
+    --accent-ink: #17181a;
+    --cal: #d97364;
+    --pro: #d9a94f;
+    --fat: #6fa5c2;
+    --carb: #a687c4;
+    --focus: #ece9e3;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f4f1;
+    --bg-raised: #ffffff;
+    --ink: #1b1b19;
+    --ink-soft: #56534c;
+    --ink-faint: #918d84;
+    --rule: #dbd8d1;
+    --accent: #b5652b;
+    --accent-ink: #ffffff;
+    --cal: #a83a2e;
+    --pro: #a8781f;
+    --fat: #33647f;
+    --carb: #6a4884;
+    --focus: #1b1b19;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", ui-serif, serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 6rem;
+  }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 0.9rem;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 6vw, 2.9rem);
+    line-height: 1.08;
+    margin: 0 0 1rem;
+    text-wrap: balance;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    max-width: 46ch;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    margin: 0 0 3rem;
+  }
+
+  .lede strong { color: var(--ink); font-weight: 700; }
+
+  /* ---- input block ---- */
+  .input-block {
+    background: var(--bg-raised);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.6rem 1.6rem 1.8rem;
+    margin-bottom: 3.2rem;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .input-label {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .input-value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+  }
+
+  .bw-input {
+    font-family: inherit;
+    font-size: 2.6rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    background: transparent;
+    border: none;
+    width: 5.4ch;
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+  .bw-input::-webkit-outer-spin-button,
+  .bw-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .bw-input:focus { outline: none; }
+  .bw-input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .unit-toggle {
+    display: flex;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.95rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .unit-toggle button {
+    font: inherit;
+    padding: 0.3rem 0.65rem;
+    background: transparent;
+    color: var(--ink-faint);
+    border: none;
+    cursor: pointer;
+  }
+  .unit-toggle button + button { border-left: 1px solid var(--rule); }
+  .unit-toggle button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .unit-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 1.1rem;
+    accent-color: var(--accent);
+  }
+
+  .range-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    margin-top: 0.25rem;
+  }
+
+  /* ---- ledger ---- */
+  .ledger { border-top: 1px solid var(--rule); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr auto;
+    column-gap: 1.1rem;
+    align-items: start;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row .idx {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.95rem;
+    color: var(--ink-faint);
+    padding-top: 0.35rem;
+  }
+
+  .row .body h2 {
+    font-size: 1.02rem;
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+  }
+
+  .row .body p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+    max-width: 40ch;
+  }
+
+  .row .formula {
+    display: block;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    margin-top: 0.55rem;
+    letter-spacing: 0.01em;
+  }
+
+  .row .value {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.9rem;
+    text-align: right;
+    white-space: nowrap;
+    padding-top: 0.1rem;
+  }
+
+  .row .value .unit {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-left: 0.15rem;
+    color: var(--ink-faint);
+  }
+
+  .row[data-key="cals"]   .value { color: var(--cal); }
+  .row[data-key="protein"] .value { color: var(--pro); }
+  .row[data-key="fat"]    .value { color: var(--fat); }
+  .row[data-key="carbs"]  .value { color: var(--carb); }
+  .row[data-key="bw"]     .value { color: var(--accent); }
+  .row[data-key="bw"] { border-bottom: none; }
+  .row[data-key="bw"] .body h2 { color: var(--accent); }
+
+  footer.note {
+    margin-top: 2.6rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+    font-size: 0.74rem;
+    line-height: 1.7;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 2.4rem 1fr; }
+    .row .value {
+      grid-column: 1 / -1;
+      text-align: left;
+      padding-top: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .value .num { transition: opacity 0.12s ease; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="eyebrow">Bulking macros · derived from one input</p>
+  <h1>Five numbers, one source</h1>
+  <p class="lede">
+    Calories, protein, fat and carbs for building muscle aren't four separate
+    decisions — they all fall out of <strong>one number: your bodyweight.</strong>
+    Change it below and watch the rest recompute.
+  </p>
+
+  <div class="input-block">
+    <div class="input-row">
+      <label class="input-label" for="bw">Your bodyweight</label>
+      <div class="input-value">
+        <input id="bw" class="bw-input" type="number" inputmode="decimal" value="68" min="30" max="250" step="1" />
+        <div class="unit-toggle" role="group" aria-label="Weight unit">
+          <button type="button" data-unit="kg" aria-pressed="true">kg</button>
+          <button type="button" data-unit="lb" aria-pressed="false">lb</button>
+        </div>
+      </div>
+    </div>
+    <input id="bw-range" type="range" min="40" max="150" step="1" value="68" aria-label="Bodyweight slider" />
+    <div class="range-scale"><span>40 kg</span><span>150 kg</span></div>
+  </div>
+
+  <div class="ledger">
+    <div class="row" data-key="cals">
+      <div class="idx">05</div>
+      <div class="body">
+        <h2>Calories</h2>
+        <p>A surplus large enough to fuel new muscle without piling on much fat — roughly 35&nbsp;kcal per kilogram of bodyweight.</p>
+        <span class="formula" data-formula="cals"></span>
+      </div>
+      <div class="value" data-value="cals"><span class="num">0</span><span class="unit">cal</span></div>
+    </div>
+
+    <div class="row" data-key="protein">
+      <div class="idx">04</div>
+      <div class="body">
+        <h2>Protein</h2>
+        <p>The raw material for new muscle tissue. 2.7&nbsp;g per kilogram sits at the high end of what the research shows any benefit for.</p>
+        <span class="formula" data-formula="protein"></span>
+      </div>
+      <div class="value" data-value="protein"><span class="num">0</span><span class="unit">g</span></div>
+    </div>
+
+    <div class="row" data-key="fat">
+      <div class="idx">03</div>
+      <div class="body">
+        <h2>Fat</h2>
+        <p>Enough to keep hormone production — testosterone included — running normally, without eating into the carb budget below.</p>
+        <span class="formula" data-formula="fat"></span>
+      </div>
+      <div class="value" data-value="fat"><span class="num">0</span><span class="unit">g</span></div>
+    </div>
+
+    <div class="row" data-key="carbs">
+      <div class="idx">02</div>
+      <div class="body">
+        <h2>Carbs</h2>
+        <p>Whatever calories are left once protein and fat are covered. Carbs fuel the workout itself and refill muscle glycogen afterward.</p>
+        <span class="formula" data-formula="carbs"></span>
+      </div>
+      <div class="value" data-value="carbs"><span class="num">0</span><span class="unit">g</span></div>
+    </div>
+
+    <div class="row" data-key="bw">
+      <div class="idx">01</div>
+      <div class="body">
+        <h2>Bodyweight</h2>
+        <p>The one number that actually matters. Everything above is a fixed ratio of this — re-weigh yourself weekly and let the other four move on their own.</p>
+        <span class="formula" data-formula="bw"></span>
+      </div>
+      <div class="value" data-value="bw"><span class="num">0</span><span class="unit">kg</span></div>
+    </div>
+  </div>
+
+  <footer class="note">
+    cals = bw × 35 · protein = bw × 2.7 · fat = bw × 0.9 · carbs = (cals − protein×4 − fat×9) ÷ 4
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var bwInput = document.getElementById('bw');
+    var bwRange = document.getElementById('bw-range');
+    var unitButtons = document.querySelectorAll('.unit-toggle button');
+    var unit = 'kg';
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var LB_PER_KG = 2.20462;
+
+    function toKg(value) {
+      return unit === 'lb' ? value / LB_PER_KG : value;
+    }
+    function fromKg(kg) {
+      return unit === 'lb' ? kg * LB_PER_KG : kg;
+    }
+
+    function clampKg(kg) {
+      return Math.min(250, Math.max(30, kg));
+    }
+
+    function compute(bwKg) {
+      var cals = Math.round(bwKg * 35);
+      var protein = Math.round(bwKg * 2.7);
+      var fat = Math.round(bwKg * 0.9);
+      var carbCals = cals - protein * 4 - fat * 9;
+      var carbs = Math.floor(carbCals / 4);
+      return { cals: cals, protein: protein, fat: fat, carbs: carbs, bw: Math.round(bwKg) };
+    }
+
+    var current = {};
+
+    function animateTo(el, to) {
+      var span = el.querySelector('.num');
+      var from = current[el.dataset.value] || 0;
+      if (reduceMotion || from === to) {
+        span.textContent = to;
+        return;
+      }
+      var start = performance.now();
+      var dur = 380;
+      function frame(now) {
+        var t = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        var val = Math.round(from + (to - from) * eased);
+        span.textContent = val;
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function render(bwKg) {
+      bwKg = clampKg(bwKg);
+      var r = compute(bwKg);
+      var bwKgRounded = r.bw;
+      r.bw = Math.round(fromKg(bwKg));
+
+      document.querySelectorAll('.value').forEach(function (el) {
+        var key = el.dataset.value;
+        animateTo(el, r[key]);
+      });
+      current = r;
+
+      setFormula('cals', bwKgRounded + ' kg × 35 = ' + r.cals);
+      setFormula('protein', bwKgRounded + ' kg × 2.7 = ' + r.protein + ' g');
+      setFormula('fat', bwKgRounded + ' kg × 0.9 = ' + r.fat + ' g');
+      setFormula('carbs', '(' + r.cals + ' − ' + r.protein + '×4 − ' + r.fat + '×9) ÷ 4 = ' + r.carbs + ' g');
+      setFormula('bw', 'input · everything above scales with this');
+
+      var displayed = fromKg(bwKg);
+      bwInput.value = Math.round(displayed * 10) / 10;
+      bwRange.value = Math.round(bwKg);
+    }
+
+    function setFormula(key, text) {
+      var el = document.querySelector('[data-formula="' + key + '"]');
+      if (el) el.textContent = text;
+    }
+
+    bwInput.addEventListener('input', function () {
+      var raw = parseFloat(bwInput.value);
+      if (isNaN(raw)) return;
+      render(toKg(raw));
+    });
+
+    bwRange.addEventListener('input', function () {
+      render(parseFloat(bwRange.value));
+    });
+
+    unitButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.dataset.unit === unit) return;
+        var kgNow = toKg(parseFloat(bwInput.value));
+        unit = btn.dataset.unit;
+        unitButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        document.querySelector('[data-value="bw"] .unit').textContent = unit;
+        render(kgNow);
+      });
+    });
+
+    render(68);
+  })();
+</script>
+</body>
+</html>
